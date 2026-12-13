@@ -68,7 +68,11 @@ preview. A real-email check of a deployed site is a manual, explicitly authorise
    push to it: no build command; deploy command `pnpm cf deploy`, which runs `astro build` itself
    (dashboard: Workers & Pages → `mmartinov-com` → Settings → Builds, or `cf builds workers get`
    below). A green CI does not mean the deploy succeeded; check the Builds tab.
-6. Delete the merged branch. Renovate targets `main`.
+6. Delete the merged branch.
+7. Renovate targets `main`. It squash-merges its own minor and patch updates, and
+   vulnerability fixes, once the release is a day old and every check on the PR has passed: CI and
+   the Workers Builds Preview build. That merge deploys to production like any other, with nobody
+   looking at the Preview first, so CI is the only guard. Major updates stay open for a human.
 
 `pnpm run deploy` (`cf deploy`, which builds first; plain `pnpm deploy` is a pnpm builtin) deploys
 from a local machine straight to production. It is a manual fallback, not the normal path, and

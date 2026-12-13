@@ -10,6 +10,13 @@
       "internalChecksFilter": "strict"
     },
     {
+      "description": "Minor and patch updates merge by themselves once every check on the PR passes (CI and the Workers Builds Preview build); the merge deploys to production. Majors wait for a human",
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true,
+      "automergeType": "pr",
+      "automergeStrategy": "squash"
+    },
+    {
       "description": "@astrojs/preact requires Preact 10.x; lift when its peer range allows 11 (#23)",
       "matchPackageNames": ["preact"],
       "allowedVersions": "<11"
@@ -19,5 +26,10 @@
       "matchPackageNames": ["typescript"],
       "allowedVersions": "<7"
     }
-  ]
+  ],
+  "vulnerabilityAlerts": {
+    "labels": ["security"],
+    "automerge": true,
+    "automergeStrategy": "squash"
+  }
 }

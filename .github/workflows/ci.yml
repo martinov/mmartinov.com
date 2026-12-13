@@ -32,5 +32,3 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       # The suite starts a local Worker with dummy secrets and a Resend stub.
       - run: pnpm test:e2e
-        env:
-          DEBUG: pw:webserver

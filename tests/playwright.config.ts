@@ -28,9 +28,13 @@ export default defineConfig({
     {
       // --ignore-lock keeps it in the foreground (Astro backgrounds a preview
       // it thinks an agent started) and lets it run next to a `pnpm preview`
-      // started by hand
-      command: "pnpm --dir .. exec astro preview --port 8781 --ignore-lock",
+      // started by hand. --host matches PREVIEW_URL: the default, localhost,
+      // is IPv6-only on the CI runner
+      command:
+        "pnpm --dir .. exec astro preview --host 127.0.0.1 --port 8781 --ignore-lock",
       env: { ...process.env, ...PREVIEW_SECRETS },
+      // On the CI runner the preview only came up with its output piped; it
+      // also puts the Worker's log next to a failing test
       stdout: "pipe",
       url: PREVIEW_URL,
       // Never reuse: a preview started by hand reads .env and would send the

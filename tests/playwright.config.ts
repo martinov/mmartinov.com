@@ -32,6 +32,7 @@ export default defineConfig({
       command:
         "pnpm --dir .. exec astro preview --host 127.0.0.1 --port 8781 --ignore-lock",
       env: { ...process.env, ...PREVIEW_SECRETS },
+      stdout: "pipe",
       url: PREVIEW_URL,
       // Never reuse: a preview started by hand reads .env and would send the
       // contact tests' email through Resend for real

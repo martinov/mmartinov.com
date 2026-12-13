@@ -29,8 +29,7 @@ export default defineConfig({
       // --ignore-lock keeps it in the foreground (Astro backgrounds a preview
       // it thinks an agent started) and lets it run next to a `pnpm preview`
       // started by hand
-      command:
-        "pnpm --dir .. exec astro preview --host 127.0.0.1 --port 8781 --ignore-lock",
+      command: "pnpm --dir .. exec astro preview --port 8781 --ignore-lock",
       env: { ...process.env, ...PREVIEW_SECRETS },
       stdout: "pipe",
       url: PREVIEW_URL,

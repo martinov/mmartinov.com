@@ -15,7 +15,7 @@
     "test:e2e": "pnpm --filter mmartinov-tests test"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "14.4.11",
+    "@astrojs/cloudflare": "15.0.0",
     "@astrojs/preact": "6.1.7",
     "@astrojs/sitemap": "3.7.8",
     "@preact/signals": "2.12.0",

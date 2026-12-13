@@ -73,7 +73,7 @@ Locally they are read from `.env` (see `.env.example`). **`pnpm dev` and `pnpm p
 ## Testing
 
 - Vitest (`pnpm test`) covers `src/**/*.test.ts`; Playwright lives in `tests/`, with its own `tsconfig.json` but the root's dependencies (`pnpm test:e2e` is `playwright test -c tests`). `tests/` is not a pnpm workspace package: `cf`'s framework detection fails at a workspace root, so the repository stays a single package. Run `pnpm build` before `pnpm test:e2e`.
-- E2E tests cover routes, navigation and contact-form success, failure and rate limiting on desktop and mobile. Each contact test sends its own random `CF-Connecting-IP`, so parallel tests don't share the rate limit. They serve the build with `astro preview --ignore-lock` and a local Resend stub; the dummy secrets come from the preview's environment, which wins over `.env`. Never switch them to real credentials or reuse a manually started server: local `.env` contains real email keys.
+- E2E tests cover routes, navigation and contact-form success, failure and rate limiting on desktop and mobile. Each contact test sends its own random `CF-Connecting-IP`, so parallel tests don't share the rate limit. They serve the build with `astro preview --host 127.0.0.1 --ignore-lock` and a local Resend stub; the dummy secrets come from the preview's environment, which wins over `.env`. Never switch them to real credentials or reuse a manually started server: local `.env` contains real email keys.
 - CI builds without `.env`, then runs Playwright with no repository secrets. The suite only targets its own local Worker; it does not accept `BASE_URL`.
 
 ## Important Conventions

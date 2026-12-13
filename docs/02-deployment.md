@@ -47,7 +47,7 @@ contact form locally sends a real email to `me@mmartinov.com`. Shell variables o
   `pnpm exec playwright install chromium`.
 
 The e2e suite is stubbed by construction (`tests/playwright.config.ts`): it starts its own
-`astro preview --port 8781 --ignore-lock` with dummy values for `ANTISPAM_SECRET_KEY`,
+`astro preview --host 127.0.0.1 --port 8781 --ignore-lock` with dummy values for `ANTISPAM_SECRET_KEY`,
 `RESEND_API_KEY` and `RESEND_API_URL` in its environment, which wins over `.env`, pointing the
 Action at a local Resend stub (`tests/src/resend-stub.ts`). `--ignore-lock` keeps it in the
 foreground and lets it run next to a `pnpm preview`. It never reuses a running server and does not accept a `BASE_URL`, so it cannot be aimed at a deployed site.

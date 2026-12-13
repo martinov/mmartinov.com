@@ -25,20 +25,25 @@ const fillContact = async (page: Page, email = "visitor@example.test") => {
   return name;
 };
 
+// A freshly minted anti-spam token is deliberately rejected for three seconds.
+const TOKEN_MIN_AGE_MS = 3000;
+
+const send = (page: Page) =>
+  page.getByRole("button", { name: "Send Message", exact: true }).click();
+
 const submit = async (page: Page) => {
-  // A freshly minted anti-spam token is deliberately rejected for three seconds.
-  await page.waitForTimeout(3000);
-  await page.getByRole("button", { name: "Send Message", exact: true }).click();
+  await page.waitForTimeout(TOKEN_MIN_AGE_MS);
+  await send(page);
 };
 
 // The local rate limiter counts in windows aligned to the wall clock, so a
-// minute boundary between a test's submissions resets its count. Start only
-// when the rest of the current minute has room for all three.
+// minute boundary between submissions resets its count. Submissions that must
+// share a window are sent back to back, and not right before a boundary.
 const RATE_LIMIT_WINDOW_MS = 60_000;
-const THREE_SUBMISSIONS_MS = 25_000;
-const waitForRoomInRateLimitWindow = async (page: Page) => {
+const BACK_TO_BACK_MS = 5000;
+const waitOutRateLimitBoundary = async (page: Page) => {
   const left = RATE_LIMIT_WINDOW_MS - (Date.now() % RATE_LIMIT_WINDOW_MS);
-  if (left < THREE_SUBMISSIONS_MS) await page.waitForTimeout(left);
+  if (left < BACK_TO_BACK_MS) await page.waitForTimeout(left);
 };
 
 const directEmailLink = (page: Page) =>
@@ -90,27 +95,34 @@ test("shows the direct-email fallback when Resend rejects a Contact Submission",
 
 test("turns away a visitor's third Contact Submission within a minute", async ({
   page,
+  context,
 }) => {
-  test.setTimeout(90_000);
-  await waitForRoomInRateLimitWindow(page);
+  // Three forms open at once, so their tokens age together and the
+  // submissions follow each other within moments
   const ip = randomIp();
-  for (let accepted = 0; accepted < 2; accepted++) {
-    await openContact(page, ip);
-    await fillContact(page);
-    await submit(page);
+  const pages = [page, await context.newPage(), await context.newPage()];
+  const names = await Promise.all(
+    pages.map(async (form) => {
+      await openContact(form, ip);
+      return fillContact(form);
+    }),
+  );
+  await page.waitForTimeout(TOKEN_MIN_AGE_MS);
+  await waitOutRateLimitBoundary(page);
+
+  for (const accepted of pages.slice(0, 2)) {
+    await send(accepted);
     await expect(
-      page.getByRole("heading", { name: "Message Sent!" }),
+      accepted.getByRole("heading", { name: "Message Sent!" }),
     ).toBeVisible();
   }
+  const [turnedAway, name] = [pages[2]!, names[2]!];
+  await send(turnedAway);
 
-  await openContact(page, ip);
-  const name = await fillContact(page);
-  await submit(page);
-
-  await expect(page.locator("form")).toContainText(
+  await expect(turnedAway.locator("form")).toContainText(
     "Too many messages. Please wait a minute and try again.",
   );
-  await expect(directEmailLink(page)).toHaveCount(0);
+  await expect(directEmailLink(turnedAway)).toHaveCount(0);
   expect(
     (await sentEmails()).some((entry) =>
       entry.payload.subject?.toString().includes(name),

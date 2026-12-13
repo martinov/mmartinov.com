@@ -31,6 +31,16 @@ const submit = async (page: Page) => {
   await page.getByRole("button", { name: "Send Message", exact: true }).click();
 };
 
+// The local rate limiter counts in windows aligned to the wall clock, so a
+// minute boundary between a test's submissions resets its count. Start only
+// when the rest of the current minute has room for all three.
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const THREE_SUBMISSIONS_MS = 25_000;
+const waitForRoomInRateLimitWindow = async (page: Page) => {
+  const left = RATE_LIMIT_WINDOW_MS - (Date.now() % RATE_LIMIT_WINDOW_MS);
+  if (left < THREE_SUBMISSIONS_MS) await page.waitForTimeout(left);
+};
+
 const directEmailLink = (page: Page) =>
   page.locator("form").getByRole("link", { name: "me@mmartinov.com" });
 
@@ -81,6 +91,8 @@ test("shows the direct-email fallback when Resend rejects a Contact Submission",
 test("turns away a visitor's third Contact Submission within a minute", async ({
   page,
 }) => {
+  test.setTimeout(90_000);
+  await waitForRoomInRateLimitWindow(page);
   const ip = randomIp();
   for (let accepted = 0; accepted < 2; accepted++) {
     await openContact(page, ip);

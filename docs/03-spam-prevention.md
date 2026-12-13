@@ -137,7 +137,7 @@ if (!data.name || !data.email || !data.message) {
 
 ### ✅ Rate Limiting
 - 2 accepted submissions per 60 seconds per visitor IP (`CF-Connecting-IP`)
-- Workers Rate Limiting binding `CONTACT_LIMITER`, declared under `ratelimits` in `wrangler.jsonc` and deployed with the Worker; no dashboard setup
+- Workers Rate Limiting binding `CONTACT_LIMITER`, declared with `bindings.rateLimit()` in `cloudflare.config.ts` and deployed with the Worker; no dashboard setup
 - Counted only after the honeypot, token and field checks pass, so rejected spam doesn't use up a visitor's allowance
 - If the limiter itself fails, the submission goes through
 

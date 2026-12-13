@@ -64,7 +64,9 @@ export default defineConfig({
   env: {
     schema: {
       RESEND_API_KEY: envField.string({ context: "server", access: "secret" }),
-      // E2E tests point at a local stub; production leaves this unset.
+      // Resend's API everywhere but the e2e tests, which point it at a local
+      // stub. Optional here so a build or a local .env without it still works;
+      // cloudflare.config.ts makes it required for a deploy.
       RESEND_API_URL: envField.string({
         context: "server",
         access: "secret",

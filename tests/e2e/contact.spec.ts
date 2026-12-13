@@ -6,7 +6,7 @@ const randomIp = () =>
   `198.18.${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}`;
 
 // Each test is its own visitor, so parallel tests don't share the
-// two-per-minute rate limit. Only wrangler dev takes the IP from the request.
+// two-per-minute rate limit. Only a local preview takes the IP from the request.
 const openContact = async (page: Page, ip = randomIp()) => {
   await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ip });
   await page.goto("/contact");

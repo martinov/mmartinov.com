@@ -23,13 +23,13 @@ Personal portfolio website for Martin Martinov - Software Architect & Automation
 ```bash
 pnpm install   # Install dependencies
 pnpm dev       # Dev server (runs in workerd)
-pnpm build     # Production build (outputs to dist/)
+pnpm build     # Production build (outputs to .cloudflare/output/)
 pnpm preview   # Serve the production build locally in workerd
 pnpm check     # Format check + type check
 pnpm format    # Format all files
 pnpm test      # Unit tests (Vitest)
 pnpm test:e2e  # Playwright suite against the build (run pnpm build first)
-pnpm deploy    # Build and deploy to Cloudflare Workers
+pnpm run deploy # Build and deploy to Cloudflare Workers (cf deploy)
 ```
 
 Note: local dev and preview use the real secrets in `.env`, so submitting the contact form locally sends a real email.
@@ -39,14 +39,14 @@ Note: local dev and preview use the real secrets in `.env`, so submitting the co
 Before the first e2e run, install Chromium:
 
 ```bash
-pnpm --filter mmartinov-tests exec playwright install chromium
+pnpm exec playwright install chromium
 pnpm build
 pnpm test:e2e
 ```
 
-The Playwright workspace in `tests/` checks routes, navigation and contact-form success/failure on desktop and mobile. It starts the built Worker on port 8781 with dummy secrets and a local Resend stub on port 8782 (`RESEND_STUB_PORT` overrides the stub port). It never reuses a running site or accepts a deployed `BASE_URL`, so contact tests cannot accidentally use a production site's email credentials.
+The Playwright suite in `tests/` checks routes, navigation and contact-form success/failure on desktop and mobile. It serves the build with `astro preview` on port 8781 with dummy secrets and a local Resend stub on port 8782 (`RESEND_STUB_PORT` overrides the stub port). It never reuses a running site or accepts a deployed `BASE_URL`, so contact tests cannot accidentally use a production site's email credentials.
 
-`RESEND_API_URL` is an optional server secret used by the tests to redirect email to the stub. Leave it unset in production; the default is Resend's API. CI builds without `.env` and runs both Vitest and Playwright; neither needs repository secrets.
+`RESEND_API_URL` is the server secret the tests use to redirect email to the stub. Everywhere else it is Resend's API, `https://api.resend.com/emails`. CI builds without `.env` and runs both Vitest and Playwright; neither needs repository secrets.
 
 ## Project Structure
 
@@ -58,10 +58,10 @@ The Playwright workspace in `tests/` checks routes, navigation and contact-form 
 │   ├── content/        # Structured content data (TypeScript)
 │   ├── lib/            # antispam.ts, button.ts
 │   └── styles/         # global.css
-├── tests/              # Playwright workspace and local Resend stub
+├── tests/              # Playwright suite and local Resend stub
 ├── public/             # Static assets (favicon, images, og-image, robots.txt)
 ├── astro.config.ts
-└── wrangler.jsonc
+└── cloudflare.config.ts
 ```
 
 ## Key Features
@@ -86,10 +86,11 @@ All content is managed through TypeScript files in the `src/content/` directory:
 
 Hosted on Cloudflare Workers. See [`docs/02-deployment.md`](docs/02-deployment.md) for the workflow, secrets and troubleshooting; migration history is in [`docs/04-deployment-history.md`](docs/04-deployment-history.md).
 
-Secrets (set with `pnpm wrangler secret put <NAME>`):
+Secrets (set with `pnpm cf workers secrets update <NAME> --worker mmartinov-com`), all required for a deploy:
 
-- `RESEND_API_KEY` - Required for contact form email
-- `ANTISPAM_SECRET_KEY` - Required for contact form anti-spam tokens
+- `RESEND_API_KEY` - Contact form email
+- `ANTISPAM_SECRET_KEY` - Contact form anti-spam tokens
+- `RESEND_API_URL` - `https://api.resend.com/emails`
 
 ## Contact Form
 
